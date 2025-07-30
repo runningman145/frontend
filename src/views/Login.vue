@@ -1,0 +1,103 @@
+<script setup>
+import { ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useAuthStore } from '@/stores/authStore';
+import { useRouter } from 'vue-router';
+
+const authStore = useAuthStore();
+const router = useRouter();
+
+const formData = ref({
+  username: '',
+  password: ''
+});
+
+const errorMessage = ref('');
+
+async function handleLogin() {
+  errorMessage.value = '';
+  
+  const result = await authStore.login(formData.value);
+  
+  if (result.success) {
+    // Redirect based on user role
+    if (authStore.isAdmin) {
+      router.push({ name: 'admin' });
+    } else {
+      router.push({ name: 'dashboard' });
+    }
+  } else {
+    errorMessage.value = result.error || 'Login failed. Please try again.';
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-screen flex flex-col justify-center px-6 py-12 lg:px-8 bg-gray-50">
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+      <h2 class="text-center text-2xl/9 font-bold tracking-tight text-gray-900">Sign in to your account</h2>
+    </div>
+
+    <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">
+      <div class="bg-white border border-gray-300 rounded-lg shadow-md p-8">
+        <form @submit.prevent="handleLogin" class="space-y-6">
+          <!-- Error message -->
+          <div v-if="errorMessage" class="rounded-md bg-red-50 p-4">
+            <div class="text-sm text-red-700">{{ errorMessage }}</div>
+          </div>
+          
+          <div>
+            <label for="email" class="block text-sm/6 font-medium text-gray-900">Username</label>
+            <div class="mt-2">
+              <input 
+                v-model="formData.username"
+                type="text" 
+                name="username" 
+                id="username" 
+                autocomplete="username" 
+                required 
+                class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-gray-600 sm:text-sm/6" 
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <label for="password" class="block text-sm/6 font-medium text-gray-900">Password</label>
+              <div class="text-sm">
+                <a href="#" class="font-semibold text-gray-600 hover:text-gray-500">Forgot password?</a>
+              </div>
+            </div>
+            <div class="mt-2">
+              <input 
+                v-model="formData.password"
+                type="password" 
+                name="password" 
+                id="password" 
+                autocomplete="current-password" 
+                required 
+                class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-gray-600 sm:text-sm/6" 
+              />
+            </div>
+          </div>
+
+          <div>
+            <button 
+              type="submit" 
+              :disabled="authStore.isLoading"
+              class="flex w-full justify-center rounded-md bg-gray-800 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {{ authStore.isLoading ? 'Signing in...' : 'Sign in' }}
+            </button>
+          </div>
+        </form>
+
+        <p class="mt-10 text-center text-sm/6 text-gray-500">
+          Don't have an account?
+          {{ ' ' }}
+          <RouterLink :to="{name: 'register'}" class="font-semibold text-gray-600 hover:text-gray-500">Register</RouterLink>
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
