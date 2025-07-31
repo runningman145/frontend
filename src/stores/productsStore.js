@@ -39,36 +39,6 @@ export const useProductsStore = defineStore('products', () => {
     }
   }
 
-  async function searchProducts(query) {
-    isLoading.value = true
-    error.value = null
-    try {
-      const response = await productsAPI.search(query)
-      products.value = response.data
-      return { success: true }
-    } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to search products'
-      return { success: false, error: error.value }
-    } finally {
-      isLoading.value = false
-    }
-  }
-
-  async function fetchFeaturedProducts() {
-    isLoading.value = true
-    error.value = null
-    try {
-      const response = await productsAPI.getFeatured()
-      products.value = response.data
-      return { success: true }
-    } catch (err) {
-      error.value = err.response?.data?.message || 'Failed to fetch featured products'
-      return { success: false, error: error.value }
-    } finally {
-      isLoading.value = false
-    }
-  }
-
   async function createProduct(productData) {
     isLoading.value = true
     error.value = null
@@ -128,8 +98,6 @@ export const useProductsStore = defineStore('products', () => {
     // Actions
     fetchProducts,
     fetchProductsByCategory,
-    searchProducts,
-    fetchFeaturedProducts,
     createProduct,
     updateProduct,
     deleteProduct

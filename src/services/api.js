@@ -59,11 +59,7 @@ export const productsAPI = {
 
 // Users API endpoints (for admin)
 export const usersAPI = {
-  getAll: () => api.get('/users'),
-  getById: (id) => api.get(`/users/${id}`),
-  update: (id, userData) => api.put(`/users/${id}`, userData),
-  delete: (id) => api.delete(`/users/${id}`),
-  toggleStatus: (id) => api.patch(`/users/${id}/toggle-status`)
+  getAll: () => api.get('/admin/users'),
 }
 
 // Categories API endpoints

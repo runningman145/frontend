@@ -32,37 +32,6 @@ onMounted(() => {
   usersStore.fetchUsers()
   productsStore.fetchProducts()
 })
-
-const showDeleteConfirm = ref(false)
-const userToDelete = ref(null)
-
-function deleteUser(user) {
-  userToDelete.value = user
-  showDeleteConfirm.value = true
-}
-
-async function confirmDelete() {
-  if (userToDelete.value) {
-    const result = await usersStore.deleteUser(userToDelete.value.id)
-    if (!result.success) {
-      alert(`Error: ${result.error}`)
-    }
-  }
-  showDeleteConfirm.value = false
-  userToDelete.value = null
-}
-
-function cancelDelete() {
-  showDeleteConfirm.value = false
-  userToDelete.value = null
-}
-
-async function toggleUserStatus(user) {
-  const result = await usersStore.toggleUserStatus(user.id)
-  if (!result.success) {
-    alert(`Error: ${result.error}`)
-  }
-}
 </script>
 
 <template>
