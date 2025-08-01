@@ -17,28 +17,39 @@ const errorMessage = ref('');
 async function handleLogin() {
   errorMessage.value = '';
   
+  console.log('Attempting login with:', formData.value);
   const result = await authStore.login(formData.value);
+  console.log('Login result:', result);
+  console.log('Auth store state after login:', {
+    isAuthenticated: authStore.isAuthenticated,
+    user: authStore.user,
+    token: authStore.token
+  });
   
   if (result.success) {
-    // Redirect based on user role
-    if (authStore.isAdmin) {
-      router.push({ name: 'admin' });
-    } else {
-      router.push({ name: 'dashboard' });
+    console.log('Login successful, attempting redirect to dashboard');
+    // Redirect to dashboard after successful login
+    try {
+      await router.push({ name: 'dashboard' });
+      console.log('Router push completed');
+    } catch (error) {
+      console.error('Router push failed:', error);
+      errorMessage.value = 'Navigation failed after login';
     }
   } else {
+    console.error('Login failed:', result.error);
     errorMessage.value = result.error || 'Login failed. Please try again.';
   }
 }
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col justify-center px-6 py-12 lg:px-8 bg-gray-50">
-    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
-      <h2 class="text-center text-2xl/9 font-bold tracking-tight text-gray-900">Sign in to your account</h2>
-    </div>
+  <div class="min-h-screen flex items-start justify-center px-6 pt-16 pb-12 lg:px-8 bg-gray-50">
+    <div class="w-full max-w-sm">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl/9 font-bold tracking-tight text-gray-900">Sign in to your account</h2>
+      </div>
 
-    <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">
       <div class="bg-white border border-gray-300 rounded-lg shadow-md p-8">
         <form @submit.prevent="handleLogin" class="space-y-6">
           <!-- Error message -->

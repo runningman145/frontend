@@ -43,13 +43,13 @@ api.interceptors.response.use(
 export const authAPI = {
   login: (credentials) => api.post('/users/login', credentials),
   register: (userData) => api.post('/users', userData),
-  getProfile: () => api.get('/users/info'),
-  refreshToken: () => api.post('/auth/refresh')
+  getProfile: () => api.get('/users/me'),
+  // refreshToken: () => api.post('/auth/refresh')
 }
 
 // Products API endpoints
 export const productsAPI = {
-  getAll: () => api.get('/products'),
+  getAll: () => api.get('/products?page_id=1&page_size=5'),
   getById: (id) => api.get(`/products/${id}`),
   getByCategory: (categoryId) => api.get(`/products?category=${categoryId}`),
   create: (product) => api.post('/products', product),
@@ -64,7 +64,7 @@ export const usersAPI = {
 
 // Categories API endpoints
 export const categoriesAPI = {
-  getAll: () => api.get('/categories'),
+  getAll: () => api.get('/categories?page_id=1&page_size=5'),
   create: (category) => api.post('/categories', category),
   update: (id, category) => api.put(`/categories/${id}`, category),
   delete: (id) => api.delete(`/categories/${id}`)

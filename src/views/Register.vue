@@ -26,7 +26,15 @@ async function handleRegister() {
     return
   }
   
-  const result = await authStore.register(formData.value)
+  // Prepare data for backend (exclude confirmPassword)
+  const registrationData = {
+    full_name: formData.value.fullName,
+    username: formData.value.userName,
+    email: formData.value.email,
+    password: formData.value.password
+  }
+  
+  const result = await authStore.register(registrationData)
   
   if (result.success) {
     // Redirect to dashboard after successful registration
@@ -38,12 +46,12 @@ async function handleRegister() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col justify-center px-6 py-12 lg:px-8 bg-gray-50">
-    <div class="sm:mx-auto sm:w-full sm:max-w-md">
-      <h2 class="text-center text-2xl/9 font-bold tracking-tight text-gray-900">Create your account</h2>
-    </div>
+  <div class="min-h-screen flex items-start justify-center px-6 pt-16 pb-12 lg:px-8 bg-gray-50">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl/9 font-bold tracking-tight text-gray-900">Create your account</h2>
+      </div>
 
-    <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
       <div class="bg-white border border-gray-300 rounded-lg shadow-md p-8">
         <form @submit.prevent="handleRegister" class="space-y-6">
           <!-- Error message -->

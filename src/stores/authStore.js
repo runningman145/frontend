@@ -10,15 +10,14 @@ export const useAuthStore = defineStore('auth', () => {
 
     // Getters
     const isAuthenticated = computed(() => !!token.value && !!user.value);
-    const isAdmin = computed(() => user.value?.role === 'admin');
-    const userName = computed(() => user.value?.name || '');
+    const userName = computed(() => user.value?.full_name || user.value?.username || '');
 
     // Actions
     async function login(credentials) {
         isLoading.value = true;
         try {
             const response = await authAPI.login(credentials);
-            const { user: userData, token: authToken } = response.data;
+            const { user: userData, access_token: authToken } = response.data;
             
             // Set user and token
             user.value = userData;
@@ -41,17 +40,16 @@ export const useAuthStore = defineStore('auth', () => {
         isLoading.value = true;
         try {
             const response = await authAPI.register(userData);
-            const { user: newUser, token: authToken } = response.data;
+            // Registration successful but no token returned
+            // We need to login separately to get the token
             
-            // Set user and token
-            user.value = newUser;
-            token.value = authToken;
+            // Automatically login with the same credentials
+            const loginResult = await login({
+                username: userData.username,
+                password: userData.password
+            });
             
-            // Store in localStorage
-            localStorage.setItem('token', authToken);
-            localStorage.setItem('user', JSON.stringify(newUser));
-            
-            return { success: true };
+            return loginResult;
         } catch (error) {
             const errorMessage = error.response?.data?.message || error.message || 'Registration failed';
             return { success: false, error: errorMessage };
@@ -86,10 +84,19 @@ export const useAuthStore = defineStore('auth', () => {
         const storedUser = localStorage.getItem('user');
         
         if (storedToken && storedUser) {
-            token.value = storedToken;
-            user.value = JSON.parse(storedUser);
-            // Optionally fetch fresh profile data
-            fetchProfile();
+            try {
+                token.value = storedToken;
+                user.value = JSON.parse(storedUser);
+                // Optionally fetch fresh profile data
+                fetchProfile();
+            } catch (error) {
+                console.error('Failed to parse stored user data:', error);
+                // Clear corrupted data
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                token.value = null;
+                user.value = null;
+            }
         }
     }
 
@@ -100,7 +107,6 @@ export const useAuthStore = defineStore('auth', () => {
         isLoading,
         // Getters
         isAuthenticated,
-        isAdmin,
         userName,
         // Actions
         login,
