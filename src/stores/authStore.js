@@ -41,7 +41,7 @@ export const useAuthStore = defineStore('auth', () => {
         try {
             const response = await authAPI.register(userData);
             // Registration successful but no token returned
-            // We need to login separately to get the token
+            // login separately to get the token
             
             // Automatically login with the same credentials
             const loginResult = await login({

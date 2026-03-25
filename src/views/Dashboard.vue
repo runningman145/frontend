@@ -12,31 +12,35 @@ const productsStore = useProductsStore()
 const userStats = computed(() => [
   { 
     name: 'My Products', 
-    value: productsStore.products.length.toString(), 
-    change: '+5', 
-    changeType: 'positive' 
+    value: (productsStore.products?.length || 0).toString(),
   },
 ])
 
 const showProductForm = ref(false)
 const editingProduct = ref(null)
-const newProduct = ref({ name: '', price: '', size: '', weight: '', category: '' })
+const newProduct = ref({ name: '', price: '', size: '', weight: '', category: '', image: '', imageFile: null })
 
 // Load products on component mount
 onMounted(() => {
-  productsStore.fetchProducts()
+  productsStore.fetchMyProducts(1, 10) // Load first page with 10 items
 })
 
 function addProduct() {
   showProductForm.value = true
   editingProduct.value = null
-  newProduct.value = { name: '', price: '', size: '', weight: '', category: '' }
+  newProduct.value = { name: '', price: '', size: '', weight: '', category: '', image: '', imageFile: null }
 }
 
 function editProduct(product) {
   showProductForm.value = true
   editingProduct.value = product.id
-  newProduct.value = { ...product }
+  newProduct.value = { 
+    ...product, 
+    category: product.category_name,
+    price: product.price.toLocaleString('en-UK'),
+    weight: product.weight ? (product.weight / 100).toFixed(1) : '',
+    imageFile: null 
+  }
 }
 
 async function deleteProduct(productId) {
@@ -47,6 +51,22 @@ async function deleteProduct(productId) {
 }
 
 async function saveProduct() {
+  // Basic validation - only require fields for new products
+  if (!editingProduct.value) {
+    // For new products, all fields are required
+    if (!newProduct.value.name || !newProduct.value.price.toLocaleString('en-UK') || !newProduct.value.size || !newProduct.value.category) {
+      alert('Please fill in all required fields: Name, Price, Size, and Category')
+      return
+    }
+  } else {
+    // For updates, at least one field should be provided
+    if (!newProduct.value.name && !newProduct.value.price && !newProduct.value.size && 
+        !newProduct.value.category && !newProduct.value.weight && !newProduct.value.imageFile) {
+      alert('Please provide at least one field to update')
+      return
+    }
+  }
+
   let result
   if (editingProduct.value) {
     // Update existing product
@@ -58,6 +78,8 @@ async function saveProduct() {
   
   if (result.success) {
     showProductForm.value = false
+    // Refresh the products list to ensure consistency
+    await productsStore.fetchMyProducts()
   } else {
     alert(`Error: ${result.error}`)
   }
@@ -66,7 +88,7 @@ async function saveProduct() {
 function cancelProduct() {
   showProductForm.value = false
   editingProduct.value = null
-  newProduct.value = { name: '', price: '', size: '', weight: '', category: '' }
+  newProduct.value = { name: '', price: '', size: '', weight: '', category: '', image: '', imageFile: null }
 }
 </script>
 

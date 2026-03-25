@@ -9,30 +9,48 @@ export const useProductsStore = defineStore('products', () => {
   const error = ref(null)
 
   // Actions
-  async function fetchProducts() {
+  async function fetchProducts(pageId = 1, pageSize = 10) {
     isLoading.value = true
     error.value = null
     try {
-      const response = await productsAPI.getAll()
-      products.value = response.data
+      const response = await productsAPI.getAll(pageId, pageSize)
+      products.value = response.data || []
       return { success: true }
     } catch (err) {
       error.value = err.response?.data?.message || 'Failed to fetch products'
+      products.value = [] // Reset to empty array on error
       return { success: false, error: error.value }
     } finally {
       isLoading.value = false
     }
   }
 
-  async function fetchProductsByCategory(categoryId) {
+  async function fetchProductsByCategory(categoryName, pageId = 1, pageSize = 10) {
     isLoading.value = true
     error.value = null
     try {
-      const response = await productsAPI.getByCategory(categoryId)
-      products.value = response.data
+      const response = await productsAPI.getByCategory(categoryName, pageId, pageSize)
+      products.value = response.data || []
       return { success: true }
     } catch (err) {
       error.value = err.response?.data?.message || 'Failed to fetch products'
+      products.value = [] // Reset to empty array on error
+      return { success: false, error: error.value }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchMyProducts(pageId = 1, pageSize = 10) {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response = await productsAPI.getMyProducts(pageId, pageSize)
+      products.value = response.data || []
+      return { success: true }
+    } catch (err) {
+      error.value = err.response?.data?.message || 'Failed to fetch your products'
+      products.value = [] // Reset to empty array on error
       return { success: false, error: error.value }
     } finally {
       isLoading.value = false
@@ -43,7 +61,23 @@ export const useProductsStore = defineStore('products', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response = await productsAPI.create(productData)
+      // Create FormData to match server expectations
+      const formData = new FormData()
+      formData.append('name', productData.name)
+      formData.append('size', productData.size)
+      formData.append('price', productData.price || 0) 
+      formData.append('category_name', productData.category)
+      
+      if (productData.weight) {
+        formData.append('weight', Math.round(parseFloat(productData.weight) * 100) || 0) 
+      }
+      
+      // Add image if provided
+      if (productData.imageFile) {
+        formData.append('image', productData.imageFile)
+      }
+      
+      const response = await productsAPI.create(formData)
       products.value.push(response.data)
       return { success: true, data: response.data }
     } catch (err) {
@@ -58,7 +92,30 @@ export const useProductsStore = defineStore('products', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response = await productsAPI.update(id, productData)
+      // Create FormData to match server expectations - only append non-empty fields
+      const formData = new FormData()
+      
+      // Only append fields that have values
+      if (productData.name && productData.name.trim()) {
+        formData.append('name', productData.name.trim())
+      }
+      if (productData.size && productData.size.trim()) {
+        formData.append('size', productData.size.trim())
+      }
+      if (productData.price && parseFloat(productData.price) > 0) {
+        formData.append('price', productData.price)
+      }
+      if (productData.category && productData.category.trim()) {
+        formData.append('category_name', productData.category.trim())
+      }
+      if (productData.weight && parseFloat(productData.weight) > 0) {
+        formData.append('weight', Math.round(parseFloat(productData.weight) * 100))
+      }
+      if (productData.imageFile) {
+        formData.append('image', productData.imageFile)
+      }
+      
+      const response = await productsAPI.update(id, formData)
       const index = products.value.findIndex(p => p.id === id)
       if (index > -1) {
         products.value[index] = response.data
@@ -98,6 +155,7 @@ export const useProductsStore = defineStore('products', () => {
     // Actions
     fetchProducts,
     fetchProductsByCategory,
+    fetchMyProducts,
     createProduct,
     updateProduct,
     deleteProduct

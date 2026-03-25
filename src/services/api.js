@@ -49,12 +49,21 @@ export const authAPI = {
 
 // Products API endpoints
 export const productsAPI = {
-  getAll: () => api.get('/products?page_id=1&page_size=5'),
+  getAll: (pageId = 1, pageSize = 5) => api.get(`/products?page_id=${pageId}&page_size=${pageSize}`),
   getById: (id) => api.get(`/products/${id}`),
-  getByCategory: (categoryId) => api.get(`/products?category=${categoryId}`),
-  create: (product) => api.post('/products', product),
-  update: (id, product) => api.put(`/products/${id}`, product),
-  delete: (id) => api.delete(`/products/${id}`)
+  getByCategory: (categoryName, pageId = 1, pageSize = 5) => api.get(`/products/category?category_name=${categoryName}&page_id=${pageId}&page_size=${pageSize}`),
+  getMyProducts: (pageId = 1, pageSize = 5) => api.get(`/products/my?page_id=${pageId}&page_size=${pageSize}`),
+  create: (formData) => api.post('/products', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  }),
+  update: (id, formData) => api.put(`/products/${id}`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  }),
+  delete: (id) => api.delete(`/products/${id}`),
 }
 
 // Users API endpoints (for admin)
@@ -64,7 +73,7 @@ export const usersAPI = {
 
 // Categories API endpoints
 export const categoriesAPI = {
-  getAll: () => api.get('/categories?page_id=1&page_size=5'),
+  getAll: (pageId = 1, pageSize = 5) => api.get(`/categories?page_id=${pageId}&page_size=${pageSize}`),
   create: (category) => api.post('/categories', category),
   update: (id, category) => api.put(`/categories/${id}`, category),
   delete: (id) => api.delete(`/categories/${id}`)

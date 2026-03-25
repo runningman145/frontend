@@ -15,13 +15,13 @@ const productsStore = useProductsStore()
 const adminStats = computed(() => [
   { 
     name: 'Total Users', 
-    value: usersStore.users.length.toString(), 
+    value: (usersStore.users?.length || 0).toString(), 
     change: '+12.5%', 
     changeType: 'positive' 
   },
   { 
     name: 'Total Products', 
-    value: productsStore.products.length.toString(), 
+    value: (productsStore.products?.length || 0).toString(), 
     change: '+8.1%', 
     changeType: 'positive' 
   },
@@ -30,7 +30,7 @@ const adminStats = computed(() => [
 // Load data on component mount
 onMounted(() => {
   usersStore.fetchUsers()
-  productsStore.fetchProducts()
+  productsStore.fetchProducts(1, 20) // Load first page with 20 items for admin view
 })
 </script>
 

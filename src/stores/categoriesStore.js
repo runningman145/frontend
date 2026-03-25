@@ -9,11 +9,11 @@ export const useCategoriesStore = defineStore('categories', () => {
   const error = ref(null)
 
   // Actions
-  async function fetchCategories() {
+  async function fetchCategories(pageId = 1, pageSize = 5) {
     isLoading.value = true
     error.value = null
     try {
-      const response = await categoriesAPI.getAll()
+      const response = await categoriesAPI.getAll(pageId, pageSize)
       categories.value = response.data
       return { success: true }
     } catch (err) {

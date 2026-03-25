@@ -10,14 +10,14 @@ const productsStore = useProductsStore()
 
 // Load categories when component mounts
 onMounted(() => {
-  categoriesStore.fetchCategories()
+  categoriesStore.fetchCategories(1, 5) // Load first page with 20 categories
 })
 
 // Handle category click to filter products
 function handleCategoryClick(category) {
   // Filter products by category and navigate to products page
-  productsStore.fetchProductsByCategory(category.id)
-  router.push({ name: 'products', query: { category: category.id } })
+  productsStore.fetchProductsByCategory(category.name, 1, 5)
+  router.push({ name: 'products', query: { category: category.name } })
 }
 </script>
 

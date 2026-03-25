@@ -75,9 +75,9 @@ async function handleLogin() {
           <div>
             <div class="flex items-center justify-between">
               <label for="password" class="block text-sm/6 font-medium text-gray-900">Password</label>
-              <div class="text-sm">
+              <!-- <div class="text-sm">
                 <a href="#" class="font-semibold text-gray-600 hover:text-gray-500">Forgot password?</a>
-              </div>
+              </div> -->
             </div>
             <div class="mt-2">
               <input 

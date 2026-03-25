@@ -102,7 +102,6 @@
               </RouterLink>
             </div>
 
-            <!-- Flyout menus -->
             <div class="hidden lg:ml-8 lg:block lg:self-stretch">
               <div class="flex h-full space-x-8">
                 <RouterLink 

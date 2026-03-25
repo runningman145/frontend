@@ -14,10 +14,11 @@ export const useUsersStore = defineStore('users', () => {
     error.value = null
     try {
       const response = await usersAPI.getAll()
-      users.value = response.data
+      users.value = response.data || []
       return { success: true }
     } catch (err) {
       error.value = err.response?.data?.message || 'Failed to fetch users'
+      users.value = [] // Reset to empty array on error
       return { success: false, error: error.value }
     } finally {
       isLoading.value = false
